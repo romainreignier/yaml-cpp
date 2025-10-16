@@ -162,25 +162,32 @@ inline Emitter& Emitter::WriteStreamable(T value) {
 
   bool special = false;
   if (std::is_floating_point<T>::value) {
+    special = true;
     if ((std::numeric_limits<T>::has_quiet_NaN ||
          std::numeric_limits<T>::has_signaling_NaN) &&
         std::isnan(value)) {
-      special = true;
-      stream << ".nan";
+      m_stream << ".nan";
     } else if (std::numeric_limits<T>::has_infinity && std::isinf(value)) {
-      special = true;
       if (std::signbit(value)) {
-        stream << "-.inf";
+        m_stream << "-.inf";
       } else {
-        stream << ".inf";
+        m_stream << ".inf";
       }
+    } else {
+      stream << value;
+      std::string result = stream.str();
+      if (result.find('.') == std::string::npos &&
+          result.find('e') == std::string::npos) {
+        result += ".0";
+      }
+      m_stream << result;
     }
   }
 
   if (!special) {
     stream << value;
+    m_stream << stream.str();
   }
-  m_stream << stream.str();
 
   StartedScalar();
 
