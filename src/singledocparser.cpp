@@ -111,6 +111,9 @@ void SingleDocParser::HandleNode(EventHandler& eventHandler) {
       eventHandler.OnSequenceStart(mark, tag, anchor, EmitterStyle::Flow);
       HandleSequence(eventHandler);
       eventHandler.OnSequenceEnd();
+      if(!m_scanner.empty() && m_scanner.peek().type == Token::PLAIN_SCALAR) {
+          throw ParserException(token.mark, ErrorMsg::INVALID_SCALAR);
+      }
       return;
     case Token::BLOCK_SEQ_START:
       eventHandler.OnSequenceStart(mark, tag, anchor, EmitterStyle::Block);

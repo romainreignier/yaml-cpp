@@ -357,6 +357,15 @@ TEST(NodeTest, LoadUnquotedQuotedStrings) {
   EXPECT_EQ(node.as<std::string>(), "foo \"bar\"");
 }
 
+TEST(NodeTest, LoadStringWithTextInsideSquareBrackets) {
+    Node node = Load("foo_[bar]");
+    EXPECT_EQ(node.as<std::string>(), "foo_[bar]");
+
+    // Square brackets at start is interpreted as a sequence
+    // but with remaining text, it throws an exception
+    EXPECT_THROW(Load("[foo]_bar"), ParserException);
+}
+
 TEST(NodeTest, LoadCommaSeparatedStrings) {
   EXPECT_THROW(Load(R"("foo","bar")"), ParserException);
   EXPECT_THROW(Load(R"("foo",bar)"), ParserException);
